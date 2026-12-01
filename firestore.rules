@@ -8,14 +8,78 @@ service cloud.firestore {
     // The main admin of the app. Must match OWNER_EMAIL in index.html.
     function isOwner()  { return signedIn() && myEmail() == 'amogelangmabilu56@gmail.com'; }
 
-    // Admins the main admin added on the Admins tab
+    // Admins the main admin added on the Manage tab
     function isStaff()  { return signedIn() && exists(/databases/$(database)/documents/staff/$(myEmail())); }
 
     function canEdit()  { return isOwner() || isStaff(); }
 
+    // Team logins: an admin gives a team access on the Clubs tab
+    function isClub()     { return signedIn() && exists(/databases/$(database)/documents/clubs/$(myEmail())); }
+    function myClubKey()  { return get(/databases/$(database)/documents/clubs/$(myEmail())).data.clubKey; }
+    function clubOwnsTeam(teamId) {
+      return isClub() && get(/databases/$(database)/documents/teams/$(teamId)).data.name.lower() == myClubKey();
+    }
+
+    // A team login may add a player to its own team only, and only if no other player
+    // has the same name (the playerKeys register is written in the same batch).
+    function clubAddsPlayer() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'number', 'teamId', 'key', 'addedBy'])
+        && d.keys().hasAll(['name', 'teamId', 'key'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 60
+        && (!('number' in d) || d.number == null || (d.number is int && d.number >= 0 && d.number <= 99))
+        && d.teamId is string && clubOwnsTeam(d.teamId)
+        && d.key == d.name.lower().replace('[^a-z0-9]', '')
+        && d.key.size() >= 2
+        && !exists(/databases/$(database)/documents/playerKeys/$(d.key))
+        && getAfter(/databases/$(database)/documents/playerKeys/$(d.key)).data.teamId == d.teamId;
+    }
+
+    // An alert for the admins when a team tries to add a player who is already in another team
+    function clubAlert(id) {
+      let d = request.resource.data;
+      return isClub()
+        && d.keys().hasOnly(['playerName', 'key', 'attemptedTeamId', 'attemptedTeamName', 'attemptedStream',
+                             'existingTeamId', 'existingTeamName', 'existingStream', 'existingPlayerId', 'by', 'created'])
+        && d.by == myEmail()
+        && clubOwnsTeam(d.attemptedTeamId)
+        && id == d.key + '_' + d.attemptedTeamId;
+    }
+
     match /teams/{id}    { allow read: if true; allow write: if canEdit(); }
-    match /players/{id}  { allow read: if true; allow write: if canEdit(); }
     match /fixtures/{id} { allow read: if true; allow write: if canEdit(); }
+
+    match /players/{id} {
+      allow read: if true;
+      allow create: if canEdit() || clubAddsPlayer();
+      allow update, delete: if canEdit();
+    }
+
+    // One entry per player name, so a player can only be in one team
+    match /playerKeys/{k} {
+      allow read: if canEdit();
+      allow create: if canEdit() || (isClub()
+        && request.resource.data.keys().hasOnly(['teamId', 'playerId', 'name'])
+        && clubOwnsTeam(request.resource.data.teamId)
+        && existsAfter(/databases/$(database)/documents/players/$(request.resource.data.playerId))
+        && getAfter(/databases/$(database)/documents/players/$(request.resource.data.playerId)).data.key == k);
+      allow update, delete: if canEdit();
+    }
+
+    match /alerts/{id} {
+      allow read, update, delete: if canEdit();
+      allow create: if clubAlert(id);
+    }
+
+    // Team logins. Admins manage them; each team can check its own entry.
+    match /clubs/{email} {
+      allow read: if canEdit() || (signedIn() && myEmail() == email);
+      allow write: if canEdit();
+    }
+
+    // Seasons and the current-season setting: everyone can read, only the main admin can change
+    match /seasons/{id}  { allow read: if true; allow write: if isOwner(); }
+    match /settings/{id} { allow read: if true; allow write: if isOwner(); }
 
     // Only the main admin can add or remove admins. Each admin can check their own entry.
     match /staff/{email} {
