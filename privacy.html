@@ -25,7 +25,7 @@ ul{padding-left:20px}
 <header><div class="top"><img src="logo.png" alt=""><b>Rustenburg Junior League</b></div></header>
 <main>
 <h1>Privacy Policy</h1>
-<p class="date">Effective 27 November 2026</p>
+<p class="date">Effective 30 November 2026</p>
 
 <p>This policy explains what information the Rustenburg Junior League (RJL) app uses and how it is handled. The app shows league logs, fixtures, results and teams for the U11, U13, U15 and U17 age groups.</p>
 
@@ -33,7 +33,7 @@ ul{padding-left:20px}
 <p>Clubs, players, parents and supporters can view logs, fixtures, results and teams without an account. The app does not ask them for any personal information, does not track them and does not show advertising.</p>
 
 <h2>League information shown in the app</h2>
-<p>League administrators enter the following, which anyone using the app can see:</p>
+<p>League administrators, and teams that have been given a login, enter the following, which anyone using the app can see:</p>
 <ul>
   <li>Team and club names, and the age group each team plays in</li>
   <li>Player names and shirt numbers in each team's squad</li>
@@ -43,6 +43,9 @@ ul{padding-left:20px}
 
 <h2>Administrator accounts</h2>
 <p>League administrators log in with an email address and password created for them by the main league administrator. These accounts are managed by Firebase Authentication, a Google service. Passwords are handled by Firebase and are not visible to the league. Administrator email addresses are only used to give access to the app and to send password reset emails when requested.</p>
+
+<h2>Team accounts</h2>
+<p>A league administrator can give a team a login so that the team can add players to its own team. Team logins use an email address and password, managed by Firebase Authentication in the same way as administrator accounts, and can only add players to that team. A player can only be in one team. If a team tries to add a player who is already registered with another team, the player is not added and the league administrators receive an alert showing the player's name, the two teams and the email of the person who tried.</p>
 
 <h2>Where the information is stored</h2>
 <p>League information and administrator accounts are stored on Google Firebase. The app keeps a copy of the most recently loaded logs, fixtures and teams on the device so that they still show without a signal. This copy contains only the league information listed above.</p>

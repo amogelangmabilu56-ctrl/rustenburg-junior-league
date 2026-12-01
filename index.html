@@ -75,30 +75,22 @@ dialog img{width:70px;height:auto;justify-self:center}
 .season .who{flex:1;min-width:160px}.season .who span{display:block;color:var(--muted);font-size:.9rem}
 .season button{background:transparent;border:0;color:var(--blue);cursor:pointer;font:600 .95rem Barlow,sans-serif;padding:4px 6px}
 .owner-box label{display:flex;align-items:center;gap:6px;font-size:.95rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
-.tile{background:var(--navy);color:#fff;padding:12px 14px}
-.tile b{display:block;font:800 2rem/1.1 "Barlow Condensed",sans-serif}
-.tile span{font-size:.85rem;color:#c9d4e6}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.dcard{background:#fff;border:1px solid var(--line);padding:12px 14px}
-.dcard h3{margin:0 0 8px;font:700 1.15rem "Barlow Condensed",sans-serif;color:var(--navy);text-transform:uppercase;letter-spacing:.5px}
-.dcard.warn{border-color:#e0b4b0;background:#fdf6f5}.dcard.warn h3{color:var(--red)}
-.drow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
-.drow:last-child{border-bottom:0}
-.age{display:inline-block;flex:none;font:700 .8rem Barlow,sans-serif;color:#fff;background:var(--blue);padding:1px 7px}
-.drow .main{flex:1;min-width:0}.drow .main small{display:block;color:var(--muted);font-size:.8rem}
-.drow .val{flex:none;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
-.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.95rem}
-.bar .lbl{width:44px;font-weight:700;color:var(--navy)}
-.bar .trk{flex:1;background:var(--chalk);height:18px}.bar .fill{background:var(--blue);height:100%}
-.bar .num{width:48px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.pdfbar{display:flex;justify-content:flex-end;margin:0 0 10px}
-.owner-only{display:none}body.owner nav .owner-only{display:block}nav .admin-tab{display:none}body.admin nav .admin-tab{display:block}
+.owner-only{display:none}body.owner nav .owner-only{display:block}
 .owner-box{background:#fff;border:1px solid var(--line);padding:12px;margin-bottom:12px}
 .staff{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);padding:10px 12px;margin-bottom:8px}
 .staff .who{flex:1;min-width:180px}.staff .who span{display:block;color:var(--muted);font-size:.9rem}
 .preview{background:#fff;border:1px solid var(--line);padding:10px 12px;margin-top:8px}
 .preview ul{margin:6px 0;padding-left:18px}
+.club-only{display:none;background:#e9f1fa;border:1px solid var(--line);padding:12px;margin:12px 0}
+body.club .club-only{display:block}
+.club-only form{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.club-only b{color:var(--navy)}
+.club-only button{background:var(--blue);color:#fff;border:0;padding:9px 14px;font:600 .95rem Barlow,sans-serif;cursor:pointer}
+.admin-tab{display:none}body.admin nav .admin-tab{display:block}
+.alert{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);padding:10px 12px;margin-bottom:8px}
+.alert button{border:0;background:transparent;cursor:pointer;font:600 .95rem Barlow,sans-serif;padding:4px 6px;color:var(--blue)}.alert button.x{color:var(--red)}
+#alertBar{display:none;max-width:760px;margin:0 auto;padding:0 16px 8px}body.admin #alertBar.has{display:block}
+#alertBar button{width:100%;background:var(--red);color:#fff;border:0;padding:9px;font:600 .95rem Barlow,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -110,19 +102,19 @@ dialog img{width:70px;height:auto;justify-self:center}
     <div><h1>Rustenburg Junior League</h1><p>Under 11 · 13 · 15 · 17</p></div>
   </div>
   <nav id="tabs">
-    <button data-t="dash" class="admin-tab">Dashboard</button>
     <button data-t="table" class="on">Table</button>
     <button data-t="fixtures">Fixtures</button>
     <button data-t="teams">Teams</button>
+    <button data-t="clubs" class="admin-tab" id="clubsTab">Clubs</button>
     <button data-t="staff" class="owner-only">Manage</button>
   </nav>
 </header>
-<div class="bar"><span id="who"></span><button class="pri" id="installBtn" hidden>Install app</button><button class="pri" id="loginBtn">Admin login</button></div>
+<div class="bar"><span id="who"></span><button class="pri" id="installBtn" hidden>Install app</button><button class="pri" id="loginBtn">Login</button></div>
+<div id="alertBar"><button id="alertGo"></button></div>
 <div class="seasonbar"><select id="seasonSel" aria-label="Season" hidden></select></div>
 <div class="streams" id="streams"></div>
 <main>
-  <section id="dash"><div id="dashBox"></div></section>
-  <section id="table" class="on"><div class="admin-only pdfbar" style="background:none;border:0;padding:0;margin:0 0 10px;text-align:right"><button id="logPdf">Download logs (PDF)</button></div><div class="wrap" id="tableBox"></div></section>
+  <section id="table" class="on"><div class="wrap" id="tableBox"></div></section>
 
   <section id="fixtures">
     <div class="admin-only">
@@ -165,7 +157,41 @@ dialog img{width:70px;height:auto;justify-self:center}
         <button>Add player</button>
       </form>
     </div>
+    <div class="club-only">
+      <b>Add a player to your team</b>
+      <p class="note">You can add players to your own team only. A player can be in one team only. If the player is already registered with another team, the league admin is told.</p>
+      <form id="clPlForm">
+        <input id="clPlName" placeholder="Player name and surname" required>
+        <input id="clPlNo" type="number" min="0" max="99" placeholder="No." style="width:70px">
+        <select id="clPlTeam" required></select>
+        <button>Add player</button>
+      </form>
+      <div class="msg" id="clMsg"></div>
+    </div>
     <div id="teamBox"></div>
+  </section>
+
+  <section id="clubs">
+    <div id="alertBox"></div>
+    <div class="owner-box">
+      <b>Give a team access</b>
+      <p class="note">A team login can add players to that team only. It cannot change fixtures, scores or anything else. Give the team the email and password you set here.</p>
+      <form id="clubForm">
+        <select id="cbClub" required></select>
+        <input id="cbName" placeholder="Contact name" required>
+        <input id="cbEmail" type="email" placeholder="Email" required autocomplete="off">
+        <input id="cbPw" type="text" placeholder="Password (6+ characters)" minlength="6" required autocomplete="new-password">
+        <button>Create login</button>
+      </form>
+      <div class="msg" id="clubMsg"></div>
+    </div>
+    <div id="clubBox"></div>
+    <div class="owner-box" id="regBox" style="display:none">
+      <b>Player register</b>
+      <p class="note">Run this once, so that players who were added before team logins existed are also protected from being added by a second team. Names that appear in more than one team are listed and left for you to sort out.</p>
+      <button type="button" id="regGo">Build player register</button>
+      <div class="msg" id="regMsg"></div>
+    </div>
   </section>
 
   <section id="staff">
@@ -199,7 +225,7 @@ dialog img{width:70px;height:auto;justify-self:center}
 <dialog id="dlg">
   <form id="loginForm" method="dialog">
     <img src="logo.png" alt="">
-    <b>Admin login</b>
+    <b>Login</b>
     <input type="email" id="em" placeholder="Email" required autocomplete="username">
     <input type="password" id="pw" placeholder="Password" required autocomplete="current-password">
     <div class="msg" id="loginMsg"></div>
@@ -229,7 +255,7 @@ const app = initializeApp(firebaseConfig);
 const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 const auth = getAuth(app);
 
-let teams = [], players = [], fixtures = [], staff = [];
+let teams = [], players = [], fixtures = [], staff = [], clubs = [], alerts = [], me = null;
 const STREAMS = ["U11","U13","U15","U17"]; let stream = "U11";
 const $ = id => document.getElementById(id);
 // Seasons: before the first season is started the app shows everything, as before
@@ -244,6 +270,11 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const tname = id => (teams.find(t => t.id === id) || {}).name || "Unknown team";
 const isAdmin = () => document.body.classList.contains("admin");
 const isOwner = () => document.body.classList.contains("owner");
+const isClub = () => document.body.classList.contains("club");
+// A player is matched by name: lower case, letters and numbers only. firestore.rules uses the same rule.
+const pkey = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const clubKeyOf = s => String(s ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+const stOf = id => (teams.find(t => t.id === id) || {}).stream || "";
 
 // Cover screen: hide once data arrives (or after 3 seconds if offline)
 const hideCover = () => $("cover").classList.add("gone");
@@ -268,7 +299,7 @@ function showTab(t) {
   tab = t; renderStreams();
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
-  $("streams").style.display = t === "staff" || t === "dash" ? "none" : "";
+  $("streams").style.display = t === "staff" || t === "clubs" ? "none" : "";
 }
 $("tabs").addEventListener("click", e => { if (e.target.dataset.t) showTab(e.target.dataset.t); });
 
@@ -359,9 +390,15 @@ function render() {
     if (v) el.value = v;
   });
 
+  if (isClub() && me) {
+    const mine = teams.filter(t => inSeasonT(t) && clubKeyOf(t.name) === me.clubKey).sort((x, y) => STREAMS.indexOf(x.stream) - STREAMS.indexOf(y.stream));
+    const el = $("clPlTeam"), v = el.value;
+    el.innerHTML = (mine.length > 1 ? `<option value="" disabled selected>Team</option>` : "") + mine.map(t => `<option value="${t.id}">${esc(t.stream)} · ${esc(t.name)}</option>`).join("");
+    if (v && mine.some(t => t.id === v)) el.value = v;
+  }
   renderStaff();
+  renderClubs();
   renderSeasons();
-  renderDash();
 }
 
 // Admin actions
@@ -388,13 +425,18 @@ document.addEventListener("click", async e => {
       if (confirm(`Delete ${tname(d.delteam)}? This also deletes its ${tp.length} player(s) and ${tf.length} fixture(s), and the table will change.`)) {
         const b = writeBatch(db);
         b.delete(doc(db, "teams", d.delteam));
-        tp.forEach(p => b.delete(doc(db, "players", p.id)));
+        tp.forEach(p => { b.delete(doc(db, "players", p.id)); b.delete(doc(db, "playerKeys", pkey(p.name))); });
         tf.forEach(f => b.delete(doc(db, "fixtures", f.id)));
         await b.commit();
       }
     }
     if (d.unseason && confirm(`Remove ${tname(d.unseason)} from season ${sName(S())}? The team, its players and other seasons stay in the app.`)) await updateDoc(doc(db, "teams", d.unseason), { seasons: arrayRemove(S()) });
-    if (d.delpl && confirm("Remove this player?")) await deleteDoc(doc(db, "players", d.delpl));
+    if (d.delpl && confirm("Remove this player?")) {
+      const p = players.find(x => x.id === d.delpl), b = writeBatch(db);
+      b.delete(doc(db, "players", d.delpl));
+      if (p && !players.some(x => x.id !== p.id && pkey(x.name) === pkey(p.name))) b.delete(doc(db, "playerKeys", pkey(p.name)));
+      await b.commit();
+    }
   } catch (err) { alert("Could not save: " + err.message); }
 });
 
@@ -412,8 +454,15 @@ $("teamForm").addEventListener("submit", async e => {
 });
 $("plForm").addEventListener("submit", async e => {
   e.preventDefault();
+  const name = cleanName($("plName").value), key = pkey(name), tid = $("plTeam").value;
+  if (key.length < 2) return alert("Enter the player's name.");
+  const dup = players.find(p => pkey(p.name) === key);
+  if (dup) return alert(`${name} is already in ${tname(dup.teamId)} (${stOf(dup.teamId)}). A player can only be in one team. Remove them from that team first, or use the Clubs tab if a team asked to move them.`);
   try {
-    await addDoc(collection(db, "players"), { name: $("plName").value.trim(), number: $("plNo").value === "" ? null : +$("plNo").value, teamId: $("plTeam").value });
+    const ref = doc(collection(db, "players")), b = writeBatch(db);
+    b.set(ref, { name, number: $("plNo").value === "" ? null : +$("plNo").value, teamId: tid, key, addedBy: auth.currentUser.email.toLowerCase() });
+    b.set(doc(db, "playerKeys", key), { teamId: tid, playerId: ref.id, name });
+    await b.commit();
     $("plName").value = ""; $("plNo").value = "";
   } catch (err) { alert("Could not save: " + err.message); }
 });
@@ -708,6 +757,141 @@ $("staffBox").addEventListener("click", async e => {
   } catch (err) { alert("Could not do that: " + err.message); }
 });
 
+// ---------- Team logins: add players to their own team only ----------
+$("clPlForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("clMsg"); m.className = "msg"; m.textContent = "";
+  if (!me) return;
+  const name = cleanName($("clPlName").value), key = pkey(name), tid = $("clPlTeam").value, t = teams.find(x => x.id === tid);
+  if (key.length < 2) { m.textContent = "Enter the player's name and surname."; return; }
+  if (!t) { m.textContent = "Pick the team."; return; }
+  const dup = players.find(p => pkey(p.name) === key);
+  if (dup) {
+    const ex = teams.find(x => x.id === dup.teamId) || {};
+    if (clubKeyOf(ex.name) === me.clubKey) { m.textContent = `${name} is already in your ${ex.stream} team.`; return; }
+    // Already registered with another team: tell the admin, and do not add
+    try {
+      await setDoc(doc(db, "alerts", key + "_" + tid), {
+        playerName: name, key, attemptedTeamId: tid, attemptedTeamName: t.name, attemptedStream: t.stream,
+        existingTeamId: dup.teamId, existingTeamName: ex.name || "Unknown team", existingStream: ex.stream || "", existingPlayerId: dup.id,
+        by: auth.currentUser.email.toLowerCase(), created: serverTimestamp()
+      });
+    } catch {}   // an alert for this player and team is already waiting for the admin
+    m.textContent = `${name} is already registered with another team, so they were not added. The league admin has been told and will sort it out.`;
+    return;
+  }
+  const btn = e.target.querySelector("button"); btn.disabled = true;
+  try {
+    const ref = doc(collection(db, "players")), b = writeBatch(db);
+    b.set(ref, { name, number: $("clPlNo").value === "" ? null : +$("clPlNo").value, teamId: tid, key, addedBy: auth.currentUser.email.toLowerCase() });
+    b.set(doc(db, "playerKeys", key), { teamId: tid, playerId: ref.id, name });
+    await b.commit();
+    $("clPlName").value = ""; $("clPlNo").value = ""; m.className = "msg ok"; m.textContent = `${name} added to ${t.name} (${t.stream}).`;
+  } catch (err) {
+    m.textContent = err.code === "permission-denied"
+      ? "Could not add this player. They may already be registered with another team. Ask the league admin."
+      : "Could not save: " + err.message;
+  }
+  btn.disabled = false;
+});
+
+// ---------- Clubs tab (admins): alerts and team logins ----------
+let adminUnsubs = [], clubMakerAuth = null;
+function watchAdminData(on) {
+  adminUnsubs.forEach(u => u()); adminUnsubs = [];
+  if (!on) { clubs = []; alerts = []; return; }
+  adminUnsubs.push(
+    onSnapshot(collection(db, "clubs"), s => { clubs = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.club || "").localeCompare(b.club || "")); render(); }, () => {}),
+    onSnapshot(collection(db, "alerts"), s => { alerts = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 9e12) - (a.created?.seconds || 9e12)); render(); }, () => {})
+  );
+}
+function renderClubs() {
+  const adm = isAdmin(), n = alerts.length;
+  $("clubsTab").textContent = n ? `Clubs (${n})` : "Clubs";
+  $("alertBar").classList.toggle("has", adm && n > 0);
+  $("alertGo").textContent = `${n} player alert${n === 1 ? "" : "s"}. Tap to review`;
+  $("regBox").style.display = isOwner() ? "" : "none";
+  if (!adm) { $("alertBox").innerHTML = ""; $("clubBox").innerHTML = ""; return; }
+  const names = [...new Map(teams.map(t => [clubKeyOf(t.name), cleanName(t.name)])).entries()].sort((x, y) => x[1].localeCompare(y[1]));
+  const sel = $("cbClub"), v = sel.value;
+  sel.innerHTML = `<option value="" disabled selected>Team</option>` + names.map(([k, nm]) => `<option value="${esc(k)}">${esc(nm)}</option>`).join("");
+  if (v) sel.value = v;
+  $("alertBox").innerHTML = `<h2>Player alerts</h2>` + (n ? alerts.map(a => `<div class="alert">
+      <b>${esc(a.playerName)}</b> is already in ${esc(a.existingTeamName)} (${esc(a.existingStream)}), but ${esc(a.attemptedTeamName)} (${esc(a.attemptedStream)}) tried to add them.
+      <span class="note" style="display:block">Tried by ${esc(a.by)}. The player was not added to ${esc(a.attemptedTeamName)}.</span>
+      <div><button data-move="${esc(a.id)}">Move to ${esc(a.attemptedTeamName)}</button><button class="x" data-dismiss="${esc(a.id)}">Dismiss</button></div></div>`).join("")
+    : `<p class="empty">No player alerts.</p>`);
+  $("clubBox").innerHTML = `<h2>Team logins</h2>` + (clubs.length ? clubs.map(c => `<div class="staff">
+      <div class="who"><b>${esc(c.club)}</b><span>${esc(c.name)} · ${esc(c.email)}</span></div>
+      <button class="lnk" data-creset="${esc(c.email)}">Send password reset email</button>
+      <button class="x" data-uncl="${esc(c.email)}">Remove access</button></div>`).join("") : `<p class="empty">No team logins yet.</p>`);
+}
+$("alertGo").addEventListener("click", () => showTab("clubs"));
+$("alertBox").addEventListener("click", async e => {
+  const d = e.target.dataset; if (!isAdmin()) return;
+  const a = alerts.find(x => x.id === (d.move || d.dismiss)); if (!a) return;
+  try {
+    if (d.dismiss) await deleteDoc(doc(db, "alerts", a.id));
+    if (d.move && confirm(`Move ${a.playerName} from ${a.existingTeamName} (${a.existingStream}) to ${a.attemptedTeamName} (${a.attemptedStream})?`)) {
+      const b = writeBatch(db);
+      b.update(doc(db, "players", a.existingPlayerId), { teamId: a.attemptedTeamId });
+      b.set(doc(db, "playerKeys", a.key), { teamId: a.attemptedTeamId, playerId: a.existingPlayerId, name: a.playerName });
+      b.delete(doc(db, "alerts", a.id));
+      await b.commit();
+    }
+  } catch (err) { alert("Could not do that: " + err.message); }
+});
+$("clubForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = $("clubMsg"); m.className = "msg"; m.textContent = "";
+  const clubKey = $("cbClub").value, club = (names => names.get(clubKey))(new Map(teams.map(t => [clubKeyOf(t.name), cleanName(t.name)])));
+  const name = cleanName($("cbName").value), email = $("cbEmail").value.trim().toLowerCase(), pw = $("cbPw").value;
+  if (!clubKey || !club) { m.textContent = "Pick the team."; return; }
+  if (email === OWNER_EMAIL) { m.textContent = "That is the main admin's login."; return; }
+  if (clubs.some(c => c.email === email)) { m.textContent = `${email} already has a team login.`; return; }
+  let existed = false;
+  try {
+    if (!clubMakerAuth) clubMakerAuth = initializeAuth(initializeApp(firebaseConfig, "club-maker"), { persistence: inMemoryPersistence });
+    await createUserWithEmailAndPassword(clubMakerAuth, email, pw);
+    await signOut(clubMakerAuth);
+  } catch (err) {
+    if (err.code === "auth/email-already-in-use") existed = true;
+    else { m.textContent = err.code === "auth/weak-password" ? "Password must be at least 6 characters." : err.code === "auth/invalid-email" ? "That email address is not valid." : "Could not create the login: " + err.message; return; }
+  }
+  try {
+    await setDoc(doc(db, "clubs", email), { name, email, club, clubKey, added: serverTimestamp(), addedBy: auth.currentUser.email.toLowerCase() });
+    e.target.reset(); m.className = "msg ok";
+    m.textContent = existed
+      ? `${club} given access. This email already had a login, so the password you typed was not set. Use "Send password reset email" so they can set their own.`
+      : `Login created. Give ${name} the email and password you set. They can add players to ${club} only.`;
+  } catch (err) { m.textContent = "Could not save: " + err.message; }
+});
+$("clubBox").addEventListener("click", async e => {
+  const d = e.target.dataset; if (!isAdmin()) return;
+  try {
+    if (d.creset) { await sendPasswordResetEmail(auth, d.creset); alert(`Password reset email sent to ${d.creset}.`); }
+    if (d.uncl && confirm(`Remove ${d.uncl}? They will no longer be able to add players.`)) await deleteDoc(doc(db, "clubs", d.uncl));
+  } catch (err) { alert("Could not do that: " + err.message); }
+});
+$("regGo").addEventListener("click", async e => {
+  if (!isOwner()) return;
+  const m = $("regMsg"); m.className = "msg"; m.textContent = "";
+  const g = new Map();
+  players.forEach(p => { const k = pkey(p.name); if (k.length >= 2) { if (!g.has(k)) g.set(k, []); g.get(k).push(p); } });
+  const singles = [...g.entries()].filter(([, x]) => x.length === 1), dups = [...g.values()].filter(x => x.length > 1);
+  e.target.disabled = true;
+  try {
+    for (let i = 0; i < singles.length; i += 400) {
+      const b = writeBatch(db);
+      singles.slice(i, i + 400).forEach(([k, [p]]) => b.set(doc(db, "playerKeys", k), { teamId: p.teamId, playerId: p.id, name: p.name }));
+      await b.commit();
+    }
+    m.className = "msg ok";
+    m.textContent = `${singles.length} player(s) registered.` + (dups.length ? ` These names are in more than one team and were left out. Remove the extra ones, then run this again: ` + dups.map(x => `${x[0].name} (${x.map(p => tname(p.teamId) + " " + stOf(p.teamId)).join(", ")})`).join("; ") : "");
+  } catch (err) { m.textContent = "Could not save: " + err.message; }
+  e.target.disabled = false;
+});
+
 // ---------- Seasons (only the main admin can start a season or change the current one) ----------
 function renderSeasons() {
   if (!isOwner()) { $("seasonBox").innerHTML = ""; return; }
@@ -755,90 +939,6 @@ $("seasonBox").addEventListener("click", async e => {
   catch (err) { alert("Could not do that: " + err.message); }
 });
 
-// ---------- Dashboard ----------
-const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-function renderDash() {
-  if (!isAdmin()) { $("dashBox").innerHTML = ""; return; }   // Dashboard is for admins only
-  const F = fixtures.filter(inSeasonF), T = teams.filter(inSeasonT), played = F.filter(f => f.played), toPlay = F.filter(f => !f.played);
-  const goals = played.reduce((n, f) => n + (+f.homeGoals || 0) + (+f.awayGoals || 0), 0), today = todayStr();
-  const ageTag = st => `<span class="age">${st}</span>`;
-  const game = f => `${esc(tname(f.home))} <b>${f.played ? esc(f.homeGoals) + " - " + esc(f.awayGoals) : "v"}</b> ${esc(tname(f.away))}`;
-  const when = f => [f.week ? "Week " + esc(f.week) : "", esc(f.date || "Date to be confirmed")].filter(Boolean).join(" · ");
-  const tile = (n, l) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`;
-
-  // Leaders
-  const leaders = STREAMS.map(st => [st, standings(st)[0]]).filter(([, r]) => r);
-  const comb = combinedStandings()[0];
-  // Upcoming: games not played, from today onwards (undated last)
-  const upcoming = toPlay.filter(f => !f.date || f.date >= today).sort((a, b) => (a.date || "9").localeCompare(b.date || "9") || String(a.week || "").localeCompare(String(b.week || ""), undefined, { numeric: true })).slice(0, 8);
-  const latest = [...played].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 8);
-  const byAge = STREAMS.map(st => [st, played.filter(f => f.stream === st).reduce((n, f) => n + (+f.homeGoals || 0) + (+f.awayGoals || 0), 0), played.filter(f => f.stream === st).length]);
-  const maxG = Math.max(1, ...byAge.map(x => x[1]));
-  const big = [...played].sort((a, b) => Math.abs(b.homeGoals - b.awayGoals) - Math.abs(a.homeGoals - a.awayGoals) || (b.homeGoals + b.awayGoals) - (a.homeGoals + a.awayGoals))[0];
-
-  let h = `<div class="tiles">${tile(T.length, "Teams")}${tile(played.length, "Games played")}${tile(toPlay.length, "Games to play")}${tile(goals, "Goals scored")}${tile(played.length ? (goals / played.length).toFixed(1) : "0", "Goals per game")}</div><div class="dgrid">`;
-  h += `<div class="dcard"><h3>Log leaders${S() ? " · " + esc(sName(S())) : ""}</h3>${leaders.length ? leaders.map(([st, r]) => `<div class="drow">${ageTag(st)}<div class="main">${esc(r.name)}<small>P ${r.p} · GD ${r.gf - r.ga >= 0 ? "+" : ""}${r.gf - r.ga}</small></div><div class="val">${r.pts} pts</div></div>`).join("")
-    + (comb ? `<div class="drow"><span class="age" style="background:var(--navy)">ALL</span><div class="main">${esc(comb.name)}<small>Combined log</small></div><div class="val">${comb.pts} pts</div></div>` : "") : `<p class="empty">No teams yet.</p>`}</div>`;
-  h += `<div class="dcard"><h3>Coming up</h3>${upcoming.length ? upcoming.map(f => `<div class="drow">${ageTag(f.stream)}<div class="main">${game(f)}<small>${when(f)}</small></div></div>`).join("") : `<p class="empty">No upcoming games.</p>`}</div>`;
-  h += `<div class="dcard"><h3>Latest results</h3>${latest.length ? latest.map(f => `<div class="drow">${ageTag(f.stream)}<div class="main">${game(f)}<small>${when(f)}</small></div></div>`).join("") : `<p class="empty">No results yet.</p>`}</div>`;
-  h += `<div class="dcard"><h3>Goals by age group</h3>${byAge.map(([st, g, n]) => `<div class="bar"><span class="lbl">${st}</span><div class="trk"><div class="fill" style="width:${(g / maxG * 100).toFixed(1)}%"></div></div><span class="num">${g}</span></div>`).join("")}
-    ${big ? `<p class="note" style="margin-top:10px"><b>Biggest win:</b> ${ageTag(big.stream)} ${game(big)}</p>` : ""}</div>`;
-  if (isAdmin()) {
-    const late = toPlay.filter(f => f.date && f.date < today), noDate = toPlay.filter(f => !f.date), noWeek = F.filter(f => !f.week && f.week !== 0);
-    const items = [...late.map(f => [f, "Date has passed, no score captured"]), ...noDate.map(f => [f, "No date set"])];
-    h += `<div class="dcard ${items.length ? "warn" : ""}"><h3>Needs attention</h3>${items.length ? items.slice(0, 12).map(([f, why]) => `<div class="drow">${ageTag(f.stream)}<div class="main">${game(f)}<small>${why}${f.date ? " · " + esc(f.date) : ""}</small></div></div>`).join("") + (items.length > 12 ? `<p class="note">and ${items.length - 12} more</p>` : "") : `<p class="empty">Nothing outstanding. All past games have scores.</p>`}
-      ${noWeek.length ? `<p class="note" style="margin-top:8px">${noWeek.length} fixture(s) have no week number.</p>` : ""}</div>`;
-  }
-  $("dashBox").innerHTML = h + `</div>`;
-}
-
-// ---------- Download the logs as a PDF (admins) ----------
-const loadScript = src => new Promise((ok, bad) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = () => bad(new Error("Could not load " + src)); document.head.appendChild(el); });
-async function imgData(url) { const b = await (await fetch(url)).blob(); return await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }); }
-$("logPdf").addEventListener("click", async e => {
-  const btn = e.target; btn.disabled = true; btn.textContent = "Making PDF…";
-  try {
-    await loadScript("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
-    await loadScript("https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js");
-    const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: "mm", format: "a4" }), W = 210, NAVY = [0, 20, 53], BLUE = [0, 111, 186];
-    const logo = await imgData("logo.png").catch(() => null);
-    const d = new Date(), made = `${d.getDate()} ${["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]} ${d.getFullYear()}`;
-    // Header
-    pdf.setFillColor(...NAVY); pdf.rect(0, 0, W, 34, "F"); pdf.setFillColor(...BLUE); pdf.rect(0, 34, W, 1.5, "F");
-    if (logo) pdf.addImage(logo, "PNG", 12, 4, 23.3, 26);
-    pdf.setTextColor(255, 255, 255); pdf.setFont("helvetica", "bold"); pdf.setFontSize(20); pdf.text("RUSTENBURG JUNIOR LEAGUE", 42, 16);
-    pdf.setFontSize(12); pdf.setTextColor(159, 208, 247); pdf.text(`LEAGUE LOGS${S() ? "  ·  SEASON " + sName(S()).toUpperCase() : ""}`, 42, 24);
-    pdf.setFont("helvetica", "normal"); pdf.setFontSize(9); pdf.setTextColor(201, 212, 230); pdf.text(`As at ${made}`, 42, 30);
-    let y = 44;
-    const table = (title, rows, comb) => {
-      if (!rows.length) return;
-      if (y > 250) { pdf.addPage(); y = 16; }
-      pdf.setTextColor(...NAVY); pdf.setFont("helvetica", "bold"); pdf.setFontSize(13); pdf.text(title, 14, y); y += 2;
-      pdf.autoTable({
-        startY: y, margin: { left: 14, right: 14, bottom: 16 }, rowPageBreak: "avoid",
-        head: [["#", comb ? "Club" : "Team", "P", "W", "D", "L", "GF", "GA", "GD", "Pts"]],
-        body: rows.map((r, i) => [i + 1, comb ? `${r.name}\n${r.ages.join(" · ")}` : r.name, r.p, r.w, r.d, r.l, r.gf, r.ga, (r.gf - r.ga > 0 ? "+" : "") + (r.gf - r.ga), r.pts]),
-        styles: { fontSize: 9.5, cellPadding: 1.8, halign: "center", textColor: [11, 23, 48], lineColor: [214, 219, 227], lineWidth: 0.2 },
-        headStyles: { fillColor: NAVY, textColor: 255, fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [243, 245, 249] },
-        columnStyles: { 1: { halign: "left", cellWidth: 70 }, 9: { fontStyle: "bold" } },
-        didParseCell: c => { if (c.section === "body" && c.row.index === 0) { c.cell.styles.fillColor = [227, 239, 250]; } },
-      });
-      y = pdf.lastAutoTable.finalY + 10;
-    };
-    STREAMS.forEach(st => table(`${st} Log`, standings(st)));
-    table("Combined Log", combinedStandings(), true);
-    if (y > 270) { pdf.addPage(); y = 16; }
-    pdf.setFont("helvetica", "italic"); pdf.setFontSize(8.5); pdf.setTextColor(85, 96, 122);
-    pdf.text("Win 3 points, draw 1, loss 0. Teams are ranked by points, then goal difference, then goals scored. The Combined Log adds each club's results from all age groups.", 14, y, { maxWidth: W - 28 });
-    // Page numbers
-    const n = pdf.getNumberOfPages();
-    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFont("helvetica", "normal"); pdf.setFontSize(8); pdf.setTextColor(85, 96, 122); pdf.text(`Rustenburg Junior League  ·  Page ${i} of ${n}`, W / 2, 290, { align: "center" }); }
-    pdf.save(`RJL Logs${S() ? " " + sName(S()) : ""} ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.pdf`);
-  } catch (err) { alert("Could not make the PDF: " + err.message); }
-  btn.disabled = false; btn.textContent = "Download logs (PDF)";
-});
-
 // ---------- Login ----------
 $("loginBtn").addEventListener("click", () => auth.currentUser ? signOut(auth) : $("dlg").showModal());
 $("cancelLogin").addEventListener("click", () => $("dlg").close());
@@ -852,11 +952,15 @@ $("loginForm").addEventListener("submit", async e => {
       : "Wrong email or password. Check both and try again.";
   }
 });
-function setRole(role, email) {
-  document.body.classList.toggle("admin", !!role);
+function setRole(role, email, clubDoc) {
+  const adm = role === "owner" || role === "admin";
+  me = role === "club" ? clubDoc : null;
+  document.body.classList.toggle("admin", adm);
   document.body.classList.toggle("owner", role === "owner");
-  $("who").textContent = role ? `${role === "owner" ? "Main admin" : "Admin"}: ${email}` : "";
-  $("loginBtn").textContent = email ? "Log out" : "Admin login";
+  document.body.classList.toggle("club", role === "club");
+  $("who").textContent = role === "club" ? `Team login: ${me.club} (${email})` : role ? `${role === "owner" ? "Main admin" : "Admin"}: ${email}` : "";
+  $("loginBtn").textContent = email ? "Log out" : "Login";
+  watchAdminData(adm);
   if (role === "owner" && !staffUnsub) {
     staffUnsub = onSnapshot(collection(db, "staff"), s => { staff = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.name || "").localeCompare(b.name || "")); renderStaff(); });
   }
@@ -865,7 +969,7 @@ function setRole(role, email) {
     staff = [];
     if ($("staff").classList.contains("on")) showTab("table");
   }
-  if (!role && tab === "dash") showTab("table");
+  if (!adm && $("clubs").classList.contains("on")) showTab("table");
   render();
 }
 onAuthStateChanged(auth, async u => {
@@ -875,11 +979,13 @@ onAuthStateChanged(auth, async u => {
   try {
     const s = await getDoc(doc(db, "staff", email));
     if (s.exists()) return setRole("admin", email);
+    const c = await getDoc(doc(db, "clubs", email));
+    if (c.exists()) return setRole("club", email, c.data());
     await signOut(auth);
-    alert(`${email} does not have admin access. Ask the main admin to add you.`);
+    alert(`${email} does not have access. Ask the league admin to give you a login.`);
   } catch {
     setRole(null, email);
-    $("who").textContent = "Could not check admin access. Check your internet connection and log in again.";
+    $("who").textContent = "Could not check access. Check your internet connection and log in again.";
   }
 });
 
